@@ -18,3 +18,11 @@ For a game with a store page, the capsule, screenshot and trailer rules and the 
 Prepare a message spine: audience situation, outcome, proof, differentiator, next action. Adapt it to the channel; do not paste the same generic pitch everywhere. Use actual product footage and verifiable claims. Label concept images and planned features honestly. Quote reactions only with appropriate permission/context; do not turn a child's identity, face or private details into marketing material by default.
 
 Optional sibling plugins can help: agent-vids for captured demonstrations, agent-prose for scripts/voice/instructions, agent-sprites for pixel assets and agent-beeps for audio. Read an available sibling skill only when the chosen deliverable needs it. Agent Marketing still works without them.
+
+## Check visual identity against the source
+
+Before making a visual variant, inspect current source material and retain a reviewable reference with its source identity, date or version. Record what must remain recognizable: the product's layout, viewpoint, proportions, materials, colors and distinctive details. Choose the applicable properties from the source; do not assume a repository, game, screenshot or image generator is required.
+
+Compare the candidate with the reference at the intended viewing size. A matching palette, reference file in a folder or successful export does not establish resemblance. A game illustration can lose its identity by changing its camera and cast; an app mockup can invent an interface; a product rendering can misrepresent its shape. Distinguish source-fidelity review, technical validity and owner preference.
+
+For a corrective pass, put the unaltered reference beside the replacement in the desktop collateral review. State what was captured, staged, composited or invented. Preserve rejected images and the owner's reason, withdraw any contradicted fidelity claim, and keep independent naming or copy choices open. Use actual source material as the baseline when an illustration repeatedly drifts; styling can be reconsidered after the baseline is recognizable.

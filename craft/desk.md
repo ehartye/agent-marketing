@@ -35,7 +35,7 @@ Run `marketing next <project-id> --workspace <ledger>` before planning anything.
 
 Capsule art, banners, thumbnails, trailers and copy variants belong in slots, not in an artifact or a folder only you know about.
 
-1. One slot per place the asset goes (`asset slot add`, with its size and format in `--spec` and its initiative). Name it the way the platform does.
+1. One slot per place the asset goes (`asset slot add`, with its size and format in `--spec` and its initiative). Name it the way the platform does. Reuse that slot across phases and revisions; a new round is another candidate, not another slot. Repair unpicked duplicate sets with `asset slot merge <source> --into <original>`; owner decision history must be reconciled explicitly.
 2. Add every candidate, including the ones you expect to lose, with `--source` saying how it was made (`asset add --file`, `--url` for an artifact or any https page, `--text` for copy). Files are copied into the workspace's assets folder; never delete from it.
 3. Ask the owner to compare them in the desk's **Collateral** view. When they choose, in the desk or in chat, run `asset pick` with their reason, which also records the decision. When they turn one down, `asset reject` with the reason. Alternates stay, so the next test or the next game can reuse them.
 4. A new version of a candidate is added with `--supersedes`; the old one is retired with `asset retire`, not removed.

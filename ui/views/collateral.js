@@ -277,7 +277,7 @@ export function newSlotForm({ workspace, selection }) {
     initiative = chosen("initiativeId", initiatives.map((i) => i.id));
   return `<details class="new-slot" ${openAttr("new-slot", !(workspace.assetSlots ?? []).length)}><summary>New slot</summary>
     <form class="stack-form" data-new-slot>
-      <p class="caption">A slot is a place a finished asset goes. Add candidates to it, then pick one.</p>
+      <p class="caption">A slot is a place a finished asset goes. Keep every version and phase in that same slot; add a new slot for a different deliverable.</p>
       <div class="form-row">
         <label>Name<input name="name" required maxlength="120" placeholder="Steam main capsule" ${draftAttr(key("name"))} value="${esc(draftValue(key("name")))}" /></label>
         <label>Kind<select name="kind" ${draftAttr(key("kind"))}>${limits.kinds.map((k) => `<option value="${esc(k)}"${selectedIf(k, kind)}>${esc(k)}</option>`).join("")}</select></label>

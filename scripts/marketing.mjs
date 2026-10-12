@@ -10,7 +10,7 @@ import {
 import { collections, validateWorkspace, workspaceWarnings, failOnWarnings, assetStatuses } from "../src/schema.mjs";
 import { report, advise, plan, analyzeExperiment, attention, localDate } from "../src/analysis.mjs";
 import { decide, defer, addAction, setActionStatus, setGate, addUpdate } from "../src/progress.mjs";
-import { addSlot, setSlot, addAsset, pickAsset, rejectAsset, restoreAsset, retireAsset, listAssets, listSlots } from "../src/assets.mjs";
+import { addSlot, setSlot, mergeSlot, addAsset, pickAsset, rejectAsset, restoreAsset, retireAsset, listAssets, listSlots } from "../src/assets.mjs";
 import { parseImport, taggedUrl, observationsCsv } from "../src/import.mjs";
 import { monitor } from "../src/collectors.mjs";
 import { recommendChannels, channelLibrary } from "../src/channels.mjs";
@@ -53,6 +53,7 @@ const help = {
     "update add --text text [--kind note|decision|gate|initiative|action|asset|document] [--initiative id] [--ref id] [--project id] [--revision n]",
     "asset slot add --id id --name text --kind image|video|document|text|link [--spec text] [--initiative id] [--project id] [--note text] [--waiting-on text] [--revision n]",
     "asset slot set <slot-id> [--waiting-on text|none] [--spec text] [--note text] [--revision n]",
+    "asset slot merge <source-slot-id> --into <target-slot-id> [--revision n]",
     "asset add --slot id --label text (--file path | --url https-url | --text copy) [--source text] [--id id] [--supersedes asset-id] [--revision n]",
     "asset pick <asset-or-slot-id> [--rationale text] [--revision n]",
     "asset reject <asset-id> --rationale text [--revision n]",
@@ -120,6 +121,7 @@ try {
         "spec",
         "supersedes",
         "waiting-on",
+        "into",
       ].map((k) => [k, { type: "string" }]),
       ),
     },
@@ -316,6 +318,8 @@ try {
         notes: note,
         revision,
       });
+    else if (command === "asset" && p[0] === "slot" && p[1] === "merge")
+      done = mergeSlot(file, required(p[2], "source slot ID"), required(v.into, "--into"), { revision });
     else if (command === "asset" && p[0] === "add")
       done = addAsset(file, {
         slotId: required(v.slot, "--slot"),

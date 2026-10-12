@@ -178,6 +178,31 @@ export function listSlots(w, { projectId, slotId } = {}) {
     .map((s) => structuredClone(s));
 }
 
+// Consolidate an accidentally separate revision set into its original deliverable.
+// Media paths and asset IDs stay stable. A source with decision history needs explicit
+// reconciliation instead of silently discarding an owner's choice.
+export function mergeSlot(file, sourceId, targetId, { revision, ...time } = {}) {
+  const { at } = clock(time);
+  return write(file, revision, (w) => {
+    const source = find(w, "assetSlots", "Source slot", sourceId),
+      target = find(w, "assetSlots", "Target slot", targetId);
+    if (sourceId === targetId) return same(target);
+    if (source.projectId !== target.projectId || source.kind !== target.kind)
+      throw new Error("Choice sets must belong to the same project and kind");
+    if (source.status === "picked" || source.decisionId)
+      throw new Error("Source slot has decision history; reconcile that history before merging");
+    const moving = w.assets.filter((a) => a.slotId === sourceId);
+    for (const a of moving) a.slotId = targetId;
+    w.assetSlots = w.assetSlots.filter((s) => s.id !== sourceId);
+    // Historical updates remain append-only; the new event records the old-to-new mapping.
+    const update = log(w, {
+      projectId: target.projectId, initiativeId: target.initiativeId, kind: "asset", refId: targetId,
+      text: `Merged ${quote(source.name)} (${sourceId}) into ${quote(target.name)} (${targetId}): ${moving.length} assets; IDs, files, statuses and target pick retained. Source spec: ${source.spec || "none"}. Source notes: ${source.notes || "none"}. Source waiting: ${source.waitingOn || "none"}.`, at,
+    });
+    return { record: structuredClone(target), update, extra: { moved: moving.length, removedSlotId: sourceId } };
+  });
+}
+
 // ---- Writing -------------------------------------------------------------------------------------
 
 const quote = (s) => `"${s}"`;

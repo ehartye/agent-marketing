@@ -19,6 +19,7 @@ import {
   sniffMediaType,
   imageSize,
   maxAssetBytes,
+  mergeSlot,
 } from "../src/assets.mjs";
 import { ledger } from "./fixtures.mjs";
 import { png, jpeg, gif, webp, pdf, mp4, webm } from "./images.mjs";
@@ -52,6 +53,43 @@ const slot = (file, over = {}) =>
   addSlot(file, { id: "capsule", name: "Steam main capsule", kind: "image", spec: "1232x706 PNG", initiativeId: "video", now: NOW, ...over });
 const asset = (file, src, id, over = {}) =>
   addAsset(file, { slotId: "capsule", label: `Capsule ${id}`, from: src(`${id}.png`, png(4, 3, id.charCodeAt(0))), id, source: `agent composite ${id}`, now: NOW, ...over });
+
+test("merge revisions into the original choice set without changing picks, rejects or media", () => withFile((file, src) => {
+  slot(file); asset(file, src, "a"); pickAsset(file, "a", { rationale: "Owner pick" });
+  slot(file, { id: "round2", name: "Round two" });
+  asset(file, src, "b", { slotId: "round2" });
+  asset(file, src, "c", { slotId: "round2", supersedes: "b" });
+  rejectAsset(file, "b", { rationale: "Does not resemble the product" });
+  const before = readWorkspace(file), media = before.assets.map(a => [a.id, a.file, a.sha256, a.status, a.rationale]);
+  const result = mergeSlot(file, "round2", "capsule", { revision: before.revision });
+  const after = readWorkspace(file);
+  assert.equal(result.moved, 2);
+  assert.equal(after.assetSlots.length, 1);
+  assert.equal(after.assetSlots[0].selectedAssetId, "a");
+  assert.deepEqual(after.decisions, before.decisions);
+  assert.deepEqual(after.updates.slice(0, before.updates.length), before.updates);
+  assert.deepEqual(after.assets.map(a => [a.id, a.file, a.sha256, a.status, a.rationale]), media);
+  assert.ok(after.assets.every(a => a.slotId === "capsule" && resolveAssetFile(file, a)));
+  assert.equal(after.assets.find(a => a.id === "c").supersedes, "b");
+  assert.match(result.update.text, /round2.*capsule/);
+}));
+
+test("merging choice sets refuses owner-history conflicts and stale writes atomically", () => withFile((file, src) => {
+  slot(file); slot(file, { id: "round2" }); asset(file, src, "b", { slotId: "round2" });
+  const prior = readWorkspace(file).revision;
+  pickAsset(file, "b", { rationale: "Existing source pick" });
+  const frozen = bytes(file);
+  assert.throws(() => mergeSlot(file, "round2", "capsule", { revision: prior }), /Revision conflict/);
+  assert.throws(() => mergeSlot(file, "round2", "capsule"), /decision history/);
+  assert.equal(bytes(file), frozen);
+}));
+
+test("merging choice sets requires the same project and deliverable kind", () => withFile((file) => {
+  slot(file); slot(file, { id: "copy", kind: "text" });
+  const frozen = bytes(file);
+  assert.throws(() => mergeSlot(file, "copy", "capsule"), /same project and kind/);
+  assert.equal(bytes(file), frozen);
+}));
 
 test("the assets folder is the workspace file name without .json, plus .assets", () => {
   assert.equal(basename(assetsDir("/tmp/hullgrown.json")), "hullgrown.assets");

@@ -148,5 +148,15 @@ test("a duplicate file and a stale revision are refused through the CLI too", ()
 test("help lists the asset commands", () => {
   const r = spawnSync(process.execPath, [resolve("scripts/marketing.mjs"), "help"], { encoding: "utf8" });
   const lines = JSON.parse(r.stdout).commands.filter((c) => c.startsWith("asset "));
-  assert.deepEqual(lines.map((c) => c.split(" ").slice(0, 2).join(" ")), ["asset slot", "asset slot", "asset add", "asset pick", "asset reject", "asset restore", "asset retire", "asset list"]);
+  assert.deepEqual(lines.map((c) => c.split(" ").slice(0, 2).join(" ")), ["asset slot", "asset slot", "asset slot", "asset add", "asset pick", "asset reject", "asset restore", "asset retire", "asset list"]);
 });
+
+test("CLI merges a revision set into the original slot", () => withCli((run, file) => {
+  for (const id of ["original", "round2"]) assert.equal(run("asset", "slot", "add", "--id", id, "--name", id, "--kind", "text", "--initiative", "video").status, 0);
+  assert.equal(run("asset", "add", "--slot", "round2", "--label", "New draft", "--text", "Useful product copy", "--id", "draft").status, 0);
+  const result = run("asset", "slot", "merge", "round2", "--into", "original", "--revision", String(readWorkspace(file).revision));
+  assert.equal(result.status, 0, JSON.stringify(result.err));
+  assert.equal(result.out.moved, 1);
+  assert.equal(readWorkspace(file).assets[0].slotId, "original");
+  assert.equal(readWorkspace(file).assetSlots.length, 1);
+}));
