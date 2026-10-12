@@ -130,7 +130,7 @@ function bindSections(root) {
   }
 }
 
-export function bindHub({ root, write, snapshot, save, setView, say, rerender, redraw = () => {} }) {
+export function bindHub({ root, write, snapshot, save, setView, say, rerender, redraw = () => {}, selectProject }) {
   const ws = () => snapshot().workspace,
     title = (collection, id, field = "title") => ws()[collection].find((r) => r.id === id)?.[field] ?? id,
     value = (form, name) => form.elements[name]?.value ?? "";
@@ -138,9 +138,15 @@ export function bindHub({ root, write, snapshot, save, setView, say, rerender, r
   bindJumpbar();
 
   // Take the reader to a record, opening whatever hides it, and mark where they landed.
-  function goto(kind, id) {
+  async function goto(kind, id) {
     const tab = TAB[kind];
     if (!tab) return;
+    // Gates are drawn for one project. A link from the portfolio review selects
+    // that project before trying to reach its gate, without changing any record.
+    if (kind === 'gate' && selectProject) {
+      const gate = ws().gates.find(g => g.id === id);
+      if (gate && snapshot().selection.projectId !== gate.projectId) await selectProject(gate.projectId);
+    }
     setView(tab);
     let el = find(kind, id);
     // A decision past the rows the Open view lists is listed by showing them all; one not open at all, by the All view.
@@ -168,7 +174,7 @@ export function bindHub({ root, write, snapshot, save, setView, say, rerender, r
     const d = button.dataset;
     if (d.goto) {
       const at = d.goto.indexOf(":");
-      goto(d.goto.slice(0, at), d.goto.slice(at + 1));
+      goto(d.goto.slice(0, at), d.goto.slice(at + 1)).catch(error => say(error.message, true));
     } else if (d.actionStatus) {
       const id = d.actionId, status = d.actionStatus;
       save(

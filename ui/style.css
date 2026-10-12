@@ -1460,3 +1460,12 @@ details[open] > summary.row-line::before { content: "\25BE"; content: "\25BE" / 
 /* A sub-line is indented under the title and never wider than the row. */
 .row-sub { flex: none; width: calc(100% - 0.9em - 10px); box-sizing: border-box; overflow-wrap: anywhere; }
 .dcard > summary .dtitle .row-sub { flex: none; width: calc(100% - 1.2em); }
+/* The review desk keeps each project's reading packet beside its real choices. */
+.review-project { border-top: 3px solid var(--accent, #dfa86a); margin: 1.5rem 0 3rem; padding-top: 1rem; }
+.review-project-head { display: flex; justify-content: space-between; gap: 2rem; align-items: start; }
+.review-project-head h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); margin: .25rem 0; }
+.review-columns { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: 2rem; }
+.review-reading { margin-bottom: .6rem; }
+.review-milestones { list-style: none; padding: 0; border-left: 2px solid var(--line, #52636c); }
+.review-milestones li { padding: .6rem 1rem; display: grid; gap: .2rem; }
+@media (max-width: 850px) { .review-columns { grid-template-columns: 1fr; gap: 1rem; } .review-project-head { flex-direction: column; gap: .5rem; } }

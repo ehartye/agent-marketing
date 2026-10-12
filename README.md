@@ -62,6 +62,8 @@ The `.claude-plugin` manifest follows the sibling agent projects. The plugin is 
 
 ## What the tools do
 
+**Project review** brings any project's saved analysis, strategy, campaign briefs, decisions, collateral and dated checks into one reading surface. Effort can be recorded with owner capacity marked covered. Games can explicitly choose a Steam-first route; the desk remains source- and category-neutral. See the [planning preference contract](docs/CLI.md#saved-strategy-and-campaign-briefs).
+
 `init`, `demo`, `validate`, `import`, `put`, `document`, `report`, `advise`, `plan`, `next`, `decide`, `defer`, `action`, `gate`, `update`, `asset`, `channels`, `experiment`, `utm`, `monitor`, `serve`, `export`, `rules`, `help`. See the [complete CLI and record contract](docs/CLI.md), [example ledger](examples/studio.json) and [CSV example](examples/observations.csv).
 
 Strategy and campaign skills save their full Markdown briefs inside the workspace: strategy on the project, campaign brief on each initiative. Reopen or download them in **Decide & plan**, or use `document show/export`. Full JSON backups include these documents. Existing ledgers remain readable; external assets and document history are not bundled. `validate`, `put` and `import` warn about a field no record defines, suggesting the intended name for a typo, and `--strict` turns those warnings into errors.

@@ -13,6 +13,7 @@ import { renderResearch } from "./views/research.js";
 import { renderReports } from "./views/reports.js";
 import { renderExperiments } from "./views/experiments.js";
 import { renderResults } from "./views/results.js";
+import { renderLaunchReview } from "./views/launch-review.js";
 
 const client = createDeskClient(), drafts = reviewDrafts();
 let metricKey = "", loading = true, writing = false, failed = false, generation = 0, workspaceId = "", workspaceLabel = "", currentTab = "", again = null;
@@ -51,7 +52,7 @@ function syncControls() {
   $("collect").disabled = writing || loading || failed || !client.snapshot?.workspace.sources.length;
 }
 function setView(id, focus = false) {
-  const active = tabs.find(tab => tab.dataset.tab === id) || tabs[0];
+  const active = tabs.find(tab => tab.dataset.tab === id) || tabs.find(tab => tab.dataset.tab === 'campaign') || tabs[0];
   // Leaving the tab lets go of the decision that was held in view after it was answered.
   if (currentTab && active.dataset.tab !== currentTab) clearActed();
   currentTab = active.dataset.tab;
@@ -88,7 +89,7 @@ function render(snapshot) {
   setOnce("project-summary-more", clampMore(summary, "Read the full promise", { at: 240 }));
   $("project-objective").textContent = objective;
   setOnce("project-objective-more", clampMore(objective, "Read the full objective", { at: 150 }));
-  $("project-resources").textContent = project ? `${project.weeklyHours} hours/week · ${num(project.budget)} ${project.currency} test budget` : `${workspace.projects.length} projects in this workspace`;
+  $("project-resources").textContent = project ? `${project.capacityMode === 'covered' ? 'Effort recorded · capacity covered' : `${project.weeklyHours} hours/week`} · ${num(project.budget)} ${project.currency} test budget` : `${workspace.projects.length} projects in this workspace`;
   $("revision").textContent = `${workspaceLabel ? workspaceLabel + " · " : ""}Saved revision ${workspace.revision}`;
   $("scope-summary").textContent = `${project?.name || "All projects"} · ${scope.initiativeId ? workspace.initiatives.find(i => i.id === scope.initiativeId)?.name : "All initiatives"} · ${scope.from || "Beginning"} → ${scope.to || "Latest"}. Dates limit readings and feedback; plans and research stay visible.`;
   $("filters-now").textContent = `${project?.name || "All projects"} · ${scope.initiativeId ? workspace.initiatives.find(i => i.id === scope.initiativeId)?.name : "All initiatives"}${scope.from || scope.to ? ` · ${scope.from || "Beginning"} → ${scope.to || "Latest"}` : ""}`;
@@ -105,6 +106,7 @@ function render(snapshot) {
   renderReception(snapshot, drafts);
   renderResearch(snapshot);
   renderReports(snapshot);
+  renderLaunchReview(snapshot);
   renderExperiments(snapshot);
   renderResults(snapshot);
   $("warnings").innerHTML = data.warnings.map(w => `<li>${esc(w)}</li>`).join("");
@@ -204,6 +206,12 @@ tabs.forEach((tab, index) => {
   };
 });
 document.addEventListener("click", event => {
+  const reviewPick = event.target.closest('[data-review-select]');
+  if (reviewPick) {
+    $("project").value = reviewPick.dataset.reviewSelect;
+    $("initiative").value = "";
+    reload().then(() => $("tab-launch-review").focus());
+  }
   const open = event.target.closest("[data-open-view]");
   if (open) setView(open.dataset.openView, true);
   if (event.target.closest("[data-show-reactions]")) {
@@ -256,6 +264,11 @@ bindHub({
   save, setView, say: (text, error = false) => message(text, error),
   rerender: () => { renderHub(client.snapshot); renderCollateral(client.snapshot); },
   redraw: () => { if (client.snapshot) redrawLoad(client.snapshot); },
+  selectProject: async (id) => {
+    $("project").value = id;
+    $("initiative").value = "";
+    await load(false);
+  },
 });
 bindCollateral({
   root: $("views"),

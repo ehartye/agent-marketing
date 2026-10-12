@@ -293,7 +293,7 @@ function unmetDependencies(i, gates, initiatives) {
 const MAX_WEEKS = 260;
 // A gate puts its hours in the week of its due date, and only a gate with both is counted.
 const datedGate = (g) => g.due !== undefined && Number.isFinite(g.hours);
-function weeklyLoad(weeklyHours, initiatives, gates = []) {
+function weeklyLoad(weeklyHours, initiatives, gates = [], covered = false) {
   const weeks = new Map(),
     dated = gates.filter(datedGate);
   let first = Infinity,
@@ -340,7 +340,7 @@ function weeklyLoad(weeklyHours, initiatives, gates = []) {
   for (let monday = first; monday <= stop; monday += 7) {
     const { shares, unknown, gates: due } = weeks.get(monday) ?? { shares: [], unknown: [], gates: [] },
       hours = round2(shares.reduce((n, x) => n + x.share, 0) + due.reduce((n, x) => n + x.share, 0)),
-      overBy = hours > weeklyHours ? round2(hours - weeklyHours) : 0;
+      overBy = !covered && hours > weeklyHours ? round2(hours - weeklyHours) : 0;
     list.push({
       start: dayText(monday),
       end: dayText(monday + 6),
@@ -517,7 +517,7 @@ export function plan(w, projectId) {
       progress,
     };
   });
-  const { weeks, omitted, from, to } = weeklyLoad(project.weeklyHours, leaves, ownGates),
+  const { weeks, omitted, from, to } = weeklyLoad(project.weeklyHours, leaves, ownGates, project.capacityMode === "covered"),
     entry = new Map(initiatives.map((i) => [i.id, i])),
     gateWeeks = new Map(ownGates.map((g) => [g.id, []]));
   for (const week of weeks)
@@ -574,13 +574,14 @@ export function plan(w, projectId) {
     })),
     initiatives,
     load: {
-      method: loadMethod,
+      capacityMode: project.capacityMode ?? "capped",
+      method: project.capacityMode === "covered" ? loadMethod + " Owner capacity is covered: weeklyHours is informational and weeks are not marked over-cap." : loadMethod,
       weeklyHours: project.weeklyHours,
       totalHours: round2(
         leaves.reduce((n, i) => n + (Number.isFinite(i.hours) ? i.hours : 0), 0) + gateHours,
       ),
       gateHours,
-      capacityHours: round2(project.weeklyHours * weeks.length),
+      capacityHours: project.capacityMode === "covered" ? null : round2(project.weeklyHours * weeks.length),
       unknownHours,
       omittedWeeks: omitted,
       weeks,
@@ -875,7 +876,7 @@ export function advise(w, projectId, filter = {}, today = localDate()) {
     ...planActions(
       project,
       p,
-      (everything ? p.load.weeks : weeklyLoad(project.weeklyHours, unfinished, openGates).weeks).filter((x) => x.overCap),
+      (everything ? p.load.weeks : weeklyLoad(project.weeklyHours, unfinished, openGates, project.capacityMode === "covered").weeks).filter((x) => x.overCap),
     ),
   );
   // What the project's stage is for: a first session for a prototype, the best channel for a beta,
@@ -914,7 +915,7 @@ export function advise(w, projectId, filter = {}, today = localDate()) {
       (project.category === "game"
         ? "Measure second-session return in a defined player cohort and ask intended players what would make them come back."
         : "Interview intended users about a recent instance of the problem; test activation, repeat use and an honest price offer."),
-    stop: `Keep the next test within ${project.weeklyHours} hours and ${project.budget} ${project.currency}; decide the success criterion before running.`,
+    stop: `${project.capacityMode === "covered" ? "Record effort; owner capacity is covered" : `Keep the next test within ${project.weeklyHours} hours`} and ${project.budget} ${project.currency}; decide the success criterion before running.`,
     evidence: w.evidence
       .filter((e) => e.projectId === projectId)
       .map((e) => e.id),

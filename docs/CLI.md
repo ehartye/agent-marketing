@@ -48,6 +48,12 @@ marketing help
 
 ## Saved strategy and campaign briefs
 
+The desktop **Project review** tab gathers a project's saved strategy, reports and campaign briefs beside its decisions, collateral and dated gates. It works for all project categories and source materials. Project and initiative filters narrow the packet; reading-date filters do not remove planning documents. Gate links from the all-project view select the owning project before opening the check. Decide & plan remains the default tab.
+
+Projects optionally accept `capacityMode: "capped" | "covered"`. Omitted means `capped`, preserving the weeklyHours check. Choose `covered` only when the owner has said capacity is handled: planned hours, unknown effort and dependencies remain visible, while workload warnings and cap-based channel penalties are suppressed. This does not waive budget or readiness gates.
+
+Games optionally accept `releaseRoute: "free-web-first" | "steam-first"`. Omitted preserves the existing free-web heuristic. Steam-first prototype/beta advice follows private testing, a gated Coming Soon page and a limited demo; it does not require a free full web edition. This preference does not change platform rules, authorize publication or certify participation. Other categories retain their own advice.
+
 Save the full Markdown strategy on the project and a runnable brief on each initiative. `strategy` takes a project ID; `campaign` takes an initiative ID. Related initiatives share their project's strategy, with channel-specific execution and review criteria in each brief. Read an existing document before revising it; if none is saved, `document show` reports that explicitly. Do not fabricate a historical strategy from the summary fields.
 
 ```text

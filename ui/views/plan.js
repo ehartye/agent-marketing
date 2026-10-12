@@ -62,7 +62,7 @@ export function gateCard(g, plan, workspace) {
 // wider than the plan needs, `available` (its width in pixels) lets the columns widen to fill it.
 // Sizes are SVG attributes because the desk's content security policy allows no inline style.
 export function loadStrip(plan, available = 0) {
-  const { weeks, weeklyHours: cap } = plan.load;
+  const { weeks, weeklyHours: cap } = plan.load, covered = plan.load.capacityMode === "covered";
   if (!weeks.length)
     return empty("No initiative dates yet. Give each initiative a start and end, and hours, to see the load per week.");
   const mark = (w) => brief(w.hours) + (w.overCap ? "▲" : ""),
@@ -74,7 +74,7 @@ export function loadStrip(plan, available = 0) {
     plot = 96,
     base = top + plot,
     height = base + 34,
-    scale = plot / Math.max(cap, ...weeks.map((w) => w.hours), 1),
+    scale = plot / Math.max(covered ? 0 : cap, ...weeks.map((w) => w.hours), 1),
     over = weeks.filter((w) => w.overCap).length;
   const columns = weeks
     .map((w, n) => {
@@ -98,8 +98,8 @@ export function loadStrip(plan, available = 0) {
         + "</g>";
     })
     .join("");
-  const label = `Planned maker hours per week against a ${hours(cap)} hour weekly cap; ${over ? `${over} of ${plural(weeks.length, "week")} ${over === 1 ? "is" : "are"} over it` : "no week is over it"}. Exact values are in the table below.`;
-  return `<div class="load-scroll" tabindex="0" role="region" aria-label="Maker hours per week, scrolls sideways"><svg class="load-plot" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(label)}"><line class="base" x1="${pad}" y1="${base}" x2="${width - pad}" y2="${base}"/>${columns}<line class="cap" x1="${pad}" y1="${(base - cap * scale).toFixed(1)}" x2="${width - pad}" y2="${(base - cap * scale).toFixed(1)}"/></svg></div>`;
+  const label = covered ? "Planned maker hours per week; owner capacity is covered. Exact values are in the table below." : `Planned maker hours per week against a ${hours(cap)} hour weekly cap; ${over ? `${over} of ${plural(weeks.length, "week")} ${over === 1 ? "is" : "are"} over it` : "no week is over it"}. Exact values are in the table below.`;
+  return `<div class="load-scroll" tabindex="0" role="region" aria-label="Maker hours per week, scrolls sideways"><svg class="load-plot" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(label)}"><line class="base" x1="${pad}" y1="${base}" x2="${width - pad}" y2="${base}"/>${columns}${covered ? '' : `<line class="cap" x1="${pad}" y1="${(base - cap * scale).toFixed(1)}" x2="${width - pad}" y2="${(base - cap * scale).toFixed(1)}"/>`}</svg></div>`;
 }
 
 // The strip's numbers as a table, for readers who skip the graphic.
@@ -138,7 +138,7 @@ export function planSummary(plan) {
       ? "no hours recorded yet"
       : summary.overCapWeeks
         ? `${plural(summary.overCapWeeks, "week")} over the ${hours(load.weeklyHours)} h cap · peak ${hours(summary.peakWeek.hours)} h`
-        : `within the ${hours(load.weeklyHours)} h cap`,
+        : load.capacityMode === "covered" ? `capacity covered · peak ${hours(summary.peakWeek.hours)} h recorded` : `within the ${hours(load.weeklyHours)} h cap`,
   };
 }
 
@@ -159,9 +159,9 @@ export function renderPlan({ workspace, plan }) {
   $("gates").innerHTML = plan.gates.length
     ? plan.gates.map((g) => gateCard(g, plan, workspace)).join("")
     : empty("No readiness gates for this project. A gate names what must be true before work starts, with a pass condition that has a number; use market-discover to add them.");
-  const totals = `${hours(load.totalHours)} h planned across ${plural(load.weeks.length, "week")} (${hours(load.capacityHours)} h at ${hours(load.weeklyHours)} h a week). Initiative budgets add up to ${hours(budget.planned)} of ${hours(budget.cap)} ${esc(budget.currency)}${budget.overBudget ? ` <strong class="error">(over by ${hours(budget.overBy)})</strong>` : ""}.`;
+  const totals = `${hours(load.totalHours)} h planned across ${plural(load.weeks.length, "week")}${load.capacityMode === "covered" ? '; owner capacity is covered' : ` (${hours(load.capacityHours)} h at ${hours(load.weeklyHours)} h a week)`}. Initiative budgets add up to ${hours(budget.planned)} of ${hours(budget.cap)} ${esc(budget.currency)}${budget.overBudget ? ` <strong class="error">(over by ${hours(budget.overBy)})</strong>` : ""}.`;
   $("load").innerHTML = loadStrip(plan, $("load").clientWidth)
-    + (load.weeks.length ? `<p class="caption legend">Dashed line: the weekly cap. Columns marked ▲ are over it. A dashed block marks an initiative active that week with no hours set, so that column is a minimum.</p>` : "")
+    + (load.weeks.length ? `<p class="caption legend">${load.capacityMode === "covered" ? 'Hours are recorded for planning; capacity is covered.' : 'Dashed line: the weekly cap. Columns marked ▲ are over it.'} A dashed block marks an initiative active that week with no hours set, so that column is a minimum.</p>` : "")
     + `<p class="caption">${totals}</p>`
     + (load.weeks.length ? weeksTable(plan) : "")
     + (plan.warnings.length ? `<ul class="plan-notes caption">${plan.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : "");

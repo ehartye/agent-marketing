@@ -78,6 +78,7 @@
         <p id="scope-summary" class="caption scope-summary"></p>
       </details>
       <nav class="tabs" role="tablist" aria-label="Desk views">
+        <button id="tab-launch-review" role="tab" data-tab="launch-review" aria-controls="launch-review" aria-selected="false" tabindex="-1">Project review</button>
         <button id="tab-campaign" role="tab" data-tab="campaign" aria-controls="campaign" aria-selected="true">Decide &amp; plan</button>
         <button id="tab-collateral" role="tab" data-tab="collateral" aria-controls="collateral" aria-selected="false" tabindex="-1">Collateral</button>
         <button id="tab-reception" role="tab" data-tab="reception" aria-controls="reception" aria-selected="false" tabindex="-1">Review feedback</button>
@@ -87,6 +88,10 @@
       </nav>
       <p id="load-note" class="empty" role="status">Loading the selected evidence…</p>
       <div id="views" hidden>
+      <section id="launch-review" class="view" role="tabpanel" aria-labelledby="tab-launch-review" tabindex="0" hidden>
+        <p class="caption">Read each project's saved analysis and plan, then open its decisions and compare collateral. Dates filter results in other views; this view keeps the full review packet together.</p>
+        <div id="launch-review-body"></div>
+      </section>
       <section id="campaign" class="view" role="tabpanel" aria-labelledby="tab-campaign" tabindex="0">
         <div id="welcome" class="panel" hidden>
           <h2>Start with one project and a question</h2>

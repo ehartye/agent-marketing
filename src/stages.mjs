@@ -68,6 +68,11 @@ export function viabilityGuide(project, gaps) {
 // a game before launch starts where entry is free, which is the first move of free-web-before-store-page.
 export function channelGuide(project) {
   const stage = stageOf(project);
+  if (isGame(project) && project.releaseRoute === "steam-first" && stage && stage !== "idea" && stage !== "launched")
+    return {
+      next: "Follow the saved Steam-first plan: test privately, prepare the Coming Soon page behind readiness gates, and use the Steam demo for public trial. Keep the full game unreleased on Steam until after the selected Next Fest.",
+      ruleIds: ["audience-before-channel", "stage-sets-the-next-test"],
+    };
   if (stage === "idea")
     return {
       title: "Listen where the audience already talks",
@@ -98,7 +103,9 @@ function prototypeAction(project, r) {
     reason:
       "The project is at the prototype stage and the ledger records no starts, so activation cannot be measured yet. Views, likes and favorable reactions do not show that anyone tried it.",
     next: game
-      ? "Send five intended strangers one tagged link to the playable build on a venue that is free to start (an itch.io page, a web portal's own test or a community you already take part in) and watch each first session. Record visitors and starts with one definition and one window."
+      ? project.releaseRoute === "steam-first"
+        ? "Invite five intended strangers to the private build or Steam Playtest and watch each first session. Record starts, first meaningful actions and completions with one definition and one window."
+        : "Send five intended strangers one tagged link to the playable build on a venue that is free to start (an itch.io page, a web portal's own test or a community you already take part in) and watch each first session. Record visitors and starts with one definition and one window."
       : "Give five intended users the working build or demo and watch each try the first meaningful action. Record visitors and starts with one definition and one window.",
     stop: "Stop after five observed first sessions or two weeks, whichever comes first, and write down whether the same obstacle repeated before changing anything. These caps are house defaults.",
     evidence: [],
@@ -154,7 +161,9 @@ function betaAction(project, r, p) {
           ? `Readiness gates not yet passed: ${open.map((g) => `${g.name} (${g.status})`).join(", ")}.`
           : "Every recorded readiness gate is passed or waived.",
     );
-    next += ` Prefer a venue that is free to enter (an itch.io page, a web portal's own test) before a paid store page, and open a store page only after its readiness gates pass.${p.gates.length ? "" : " Record the gates first with marketing put gates."}`;
+    next += project.releaseRoute === "steam-first"
+      ? " Follow the saved Steam-first plan and readiness gates; widen through the Coming Soon page and Steam demo."
+      : ` Prefer a venue that is free to enter (an itch.io page, a web portal's own test) before a paid store page, and open a store page only after its readiness gates pass.${p.gates.length ? "" : " Record the gates first with marketing put gates."}`;
   }
   return {
     kind: "stage",

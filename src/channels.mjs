@@ -10,12 +10,12 @@ export function recommendChannels(project) {
     .map((c) => {
       const category = c.categories.includes(project.category),
         fit = c.audiences.some((a) => audience.includes(a)),
-        available = c.hours <= project.weeklyHours,
+        available = project.capacityMode === "covered" || c.hours <= project.weeklyHours,
         // The stages a card lists are those where its own approach can be carried out. A project
         // with no usable stage is scored on the first three terms alone.
         suits = stage && c.stages ? c.stages.includes(stage) : null,
         // A game tests on a venue that is free to enter before it pays a store fee.
-        paidFirst = !!stage && stage !== "launched" && project.category === "game" && !!c.paidEntry;
+        paidFirst = !!stage && stage !== "launched" && project.category === "game" && project.releaseRoute !== "steam-first" && !!c.paidEntry;
       return {
         ...c,
         planningScore:
@@ -31,7 +31,7 @@ export function recommendChannels(project) {
           fit
             ? "Audience description matches a channel cue"
             : "Verify that your intended people are present",
-          available
+          project.capacityMode === "covered" ? `About ${c.hours} hours/test; owner capacity is covered` : available
             ? `Fits ${project.weeklyHours} hours/week`
             : `Needs about ${c.hours} hours/test; exceeds current weekly capacity`,
           ...(suits === null

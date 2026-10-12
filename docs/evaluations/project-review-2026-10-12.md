@@ -1,0 +1,9 @@
+# Project review and explicit planning preferences
+
+The desk now has a Project review reading surface. Any project category can use it, and reports may come from any source. The surface gathers saved strategy, research, campaign briefs, open decisions, collateral slots and dated gates. It derives entirely from the existing ledger and never interprets file existence as approval, a product fact as paid demand, or a proposed default as an owner choice. The existing Decide & plan default remains.
+
+`capacityMode: "covered"` records effort while suppressing capacity warnings. It does not waive product, budget, platform or dependency gates. Missing effort remains unknown. Omitted mode preserves the existing capped behavior. `releaseRoute: "steam-first"` is a game-specific opt-in; the reusable review and capacity behavior remain category-neutral. Steam-first prelaunch advice uses private tests, Coming Soon and a demo rather than assuming a free full web edition. Launched games retain postlaunch advice.
+
+Review fixed initiative scope for briefs and inherited report parents, navigation from portfolio gate links, and launched-game route advice. Markdown uses the existing safe renderer; navigation and downloads use existing routes. Expansion uses the desk's existing state mechanism.
+
+Verification: baseline 597 passing tests; final suite 602 passing tests. Focused tests exercise capacity preservation, explicit route guidance, escaping, selected initiative briefs, inherited report filing and launched guidance. Resource checks and reference regeneration check pass. An isolated real Chromium run verifies desktop/mobile rendering, the unchanged default tab, four-project review, portfolio gate navigation, scoped campaign briefs, collateral links, zero page errors and no mobile overflow. No source-specific adapters, account connections, outreach or payments are introduced.

@@ -491,6 +491,8 @@ export function validateWorkspace(w) {
             fail(p, "audience must be a nonempty list");
           r.audience.forEach((x) => text(x, p + ".audience"));
           n("weeklyHours");
+          if (r.capacityMode !== undefined) one(r.capacityMode, ["capped", "covered"], p + ".capacityMode");
+          if (r.releaseRoute !== undefined) one(r.releaseRoute, ["free-web-first", "steam-first"], p + ".releaseRoute");
           n("budget");
           t("currency");
           break;
@@ -718,7 +720,7 @@ export function validateWorkspace(w) {
 // (credibilty) or an unsupported one (dependsOn) is seen instead of silently kept and ignored.
 // A field that a new feature reads must be added here.
 export const recordFields = {
-  projects: ["id", "name", "audience", "category", "problem", "promise", "stage", "objective", "weeklyHours", "budget", "currency", "strategy"],
+  projects: ["id", "name", "audience", "category", "problem", "promise", "stage", "objective", "weeklyHours", "capacityMode", "releaseRoute", "budget", "currency", "strategy"],
   initiatives: ["id", "projectId", "name", "channel", "hypothesis", "cta", "status", "start", "end", "budget", "owner", "brief", "hours", "dependsOn", "parentId", "note"],
   observations: ["id", "projectId", "initiativeId", "channel", "metric", "value", "start", "end", "kind", "series", "definition", "url", "collectedAt", "currency", "cohort"],
   reactions: ["id", "projectId", "initiativeId", "channel", "text", "url", "collectedAt", "sentiment", "reviewed", "theme"],
